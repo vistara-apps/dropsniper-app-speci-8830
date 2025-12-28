@@ -1,20 +1,27 @@
-import { Shield, AlertTriangle, AlertCircle } from 'lucide-react'
+import { CheckCircle, AlertTriangle, XCircle } from 'lucide-react'
 
 export default function ReputationBadge({ score }) {
-  const getVariant = () => {
-    if (score >= 70) return { bg: 'bg-primary', text: 'text-bg', icon: Shield, label: 'High' }
-    if (score >= 40) return { bg: 'bg-warning', text: 'text-bg', icon: AlertTriangle, label: 'Medium' }
-    return { bg: 'bg-danger', text: 'text-bg', icon: AlertCircle, label: 'Low' }
+  let variant = 'low'
+  let Icon = XCircle
+  let bgColor = 'bg-danger'
+  let textColor = 'text-danger'
+
+  if (score >= 70) {
+    variant = 'high'
+    Icon = CheckCircle
+    bgColor = 'bg-success'
+    textColor = 'text-success'
+  } else if (score >= 40) {
+    variant = 'medium'
+    Icon = AlertTriangle
+    bgColor = 'bg-warning'
+    textColor = 'text-warning'
   }
 
-  const variant = getVariant()
-  const Icon = variant.icon
-
   return (
-    <div className={`flex items-center gap-2 px-3 py-1 rounded-lg ${variant.bg} ${variant.text}`}>
-      <Icon className="w-4 h-4" />
-      <span className="font-semibold text-sm">{score}/100</span>
-      <span className="text-xs opacity-90">{variant.label}</span>
+    <div className={`flex items-center gap-2 px-3 py-1 ${bgColor}/10 rounded-full`}>
+      <Icon className={`w-4 h-4 ${textColor}`} />
+      <span className={`text-sm font-semibold ${textColor}`}>{score}/100</span>
     </div>
   )
 }

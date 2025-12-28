@@ -1,120 +1,107 @@
-import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Star, Clock, Shield, ExternalLink, Share2 } from 'lucide-react'
+import { Clock, Star, ExternalLink, AlertTriangle, CheckCircle, Share2 } from 'lucide-react'
 import ReputationBadge from './ReputationBadge'
 
-export default function DropCard({ drop, onClaim, isWatched, onToggleWatch, isPremium }) {
-  const [claiming, setClaiming] = useState(false)
-  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(drop.endTime))
-
-  function calculateTimeLeft(endTime) {
-    const end = new Date(endTime)
-    const now = new Date()
-    const diff = end - now
-    const minutes = Math.floor(diff / 60000)
-    const seconds = Math.floor((diff % 60000) / 1000)
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`
-  }
-
-  const handleClaim = async () => {
-    setClaiming(true)
-    setTimeout(() => {
-      onClaim(drop)
-      setClaiming(false)
-    }, 1500)
-  }
-
+export default function DropCard({ drop, onClaim, onWatchlist, isWatched }) {
   const isLive = drop.status === 'live'
+  const timeRemaining = Math.floor((new Date(drop.endTime) - new Date()) / 1000 / 60)
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`bg-surface rounded-lg p-6 shadow-card ${
-        isLive ? 'ring-2 ring-primary shadow-glow' : ''
+      className={`bg-surface rounded-lg p-6 shadow-card border-2 transition-all ${
+        isLive 
+          ? 'border-primary shadow-glow' 
+          : 'border-border hover:border-border/50'
       }`}
     >
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
-            <h3 className="text-heading">{drop.platform}</h3>
+            <h3 className="text-xl font-semibold">{drop.platform}</h3>
             {isLive && (
               <motion.span
-                animate={{ opacity: [1, 0.5, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="px-2 py-1 bg-primary text-bg text-xs font-bold rounded"
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ repeat: Infinity, duration: 2 }}
+                className="px-2 py-1 bg-primary text-bg text-xs font-bold rounded-full"
               >
                 LIVE
               </motion.span>
             )}
           </div>
-          <p className="text-caption">{drop.tokenSymbol} Drop</p>
+          <p className="text-sm text-textMuted">{drop.tokenSymbol} Drop</p>
         </div>
-        
+
         <button
-          onClick={onToggleWatch}
-          className={`p-2 rounded-lg transition-colors ${
-            isWatched ? 'bg-accent text-bg' : 'bg-border text-textMuted hover:bg-surfaceHover'
+          onClick={() => onWatchlist(drop.platformId)}
+          className={`p-2 rounded-lg transition-all ${
+            isWatched 
+              ? 'bg-accent text-bg' 
+              : 'bg-surfaceHover text-textMuted hover:text-accent'
           }`}
         >
-          <Star className="w-5 h-5" fill={isWatched ? 'currentColor' : 'none'} />
+          <Star className={`w-5 h-5 ${isWatched ? 'fill-current' : ''}`} />
         </button>
       </div>
 
       <div className="space-y-3 mb-4">
         <div className="flex items-center justify-between">
-          <span className="text-caption">Allocation</span>
-          <span className="text-heading text-primary">{drop.allocationAmount} USDT</span>
+          <span className="text-textMuted text-sm">Allocation</span>
+          <span className="text-2xl font-bold text-primary">{drop.allocationAmount} USDT</span>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-caption">Reputation</span>
+          <span className="text-textMuted text-sm">Reputation</span>
           <ReputationBadge score={drop.reputationScore} />
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-caption flex items-center gap-1">
+          <span className="text-textMuted text-sm">Time Remaining</span>
+          <div className="flex items-center gap-1 text-sm">
             <Clock className="w-4 h-4" />
-            Time Left
-          </span>
-          <span className="font-mono text-text">{timeLeft}</span>
+            <span>{timeRemaining > 0 ? `${timeRemaining}m` : 'Ended'}</span>
+          </div>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-caption">Chain</span>
-          <span className="text-text">Base</span>
+          <span className="text-textMuted text-sm">Total Claims</span>
+          <span className="text-sm">{drop.totalClaims}</span>
         </div>
       </div>
 
+      {drop.rugPullRisk && (
+        <div className="mb-4 p-3 bg-danger/10 border border-danger/20 rounded-lg flex items-start gap-2">
+          <AlertTriangle className="w-5 h-5 text-danger flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-danger">Community flagged: Potential rug pull risk</p>
+        </div>
+      )}
+
       <div className="flex gap-2">
         <button
-          onClick={handleClaim}
-          disabled={claiming || !isLive || (!isPremium && drop.reputationScore < 70)}
+          onClick={() => onClaim(drop)}
+          disabled={!isLive}
           className={`flex-1 py-3 rounded-lg font-semibold transition-all ${
-            claiming
-              ? 'bg-border text-textMuted cursor-wait'
-              : isLive && (isPremium || drop.reputationScore >= 70)
-              ? 'bg-primary text-bg hover:bg-primaryHover active:scale-95'
-              : 'bg-border text-textMuted cursor-not-allowed'
+            isLive
+              ? 'bg-primary text-bg hover:bg-primaryHover shadow-glow'
+              : 'bg-surfaceHover text-textMuted cursor-not-allowed'
           }`}
         >
-          {claiming ? 'Claiming...' : 'Claim Now'}
+          {isLive ? '⚡ Claim Now' : 'Ended'}
         </button>
 
-        <button className="p-3 bg-surface border border-border rounded-lg hover:bg-surfaceHover transition-colors">
-          <Share2 className="w-5 h-5" />
+        <button className="px-4 py-3 bg-surfaceHover rounded-lg hover:bg-surface transition-all">
+          <Share2 className="w-5 h-5 text-textMuted" />
         </button>
 
-        <button className="p-3 bg-surface border border-border rounded-lg hover:bg-surfaceHover transition-colors">
-          <ExternalLink className="w-5 h-5" />
+        <button className="px-4 py-3 bg-surfaceHover rounded-lg hover:bg-surface transition-all">
+          <ExternalLink className="w-5 h-5 text-textMuted" />
         </button>
       </div>
 
-      {!isPremium && drop.reputationScore < 70 && (
-        <p className="text-xs text-warning mt-2 text-center">
-          Premium required for medium-rep drops
-        </p>
-      )}
+      <div className="mt-4 pt-4 border-t border-border">
+        <p className="text-xs text-textMuted font-mono">{drop.contractAddress}</p>
+      </div>
     </motion.div>
   )
 }

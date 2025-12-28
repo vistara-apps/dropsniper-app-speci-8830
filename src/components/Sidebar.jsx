@@ -1,62 +1,55 @@
-import { Target, TrendingUp, Star, Settings, Crown } from 'lucide-react'
+import { Target, TrendingUp, Star, Settings, Zap } from 'lucide-react'
 
-export default function Sidebar({ currentView, onViewChange, isPremium }) {
-  const navItems = [
-    { id: 'drops', label: 'Live Drops', icon: Target },
-    { id: 'analytics', label: 'Analytics', icon: TrendingUp },
-    { id: 'watchlist', label: 'Watchlist', icon: Star },
-    { id: 'settings', label: 'Settings', icon: Settings },
-  ]
+const navItems = [
+  { id: 'live', label: 'Live Drops', icon: Zap },
+  { id: 'analytics', label: 'Analytics', icon: TrendingUp },
+  { id: 'watchlist', label: 'Watchlist', icon: Star },
+  { id: 'settings', label: 'Settings', icon: Settings },
+]
 
+export default function Sidebar({ activeTab, setActiveTab }) {
   return (
     <aside className="w-64 bg-surface border-r border-border flex flex-col">
       <div className="p-6 border-b border-border">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
             <Target className="w-6 h-6 text-bg" />
           </div>
           <div>
-            <h1 className="text-heading">DropSniper</h1>
-            {isPremium && (
-              <div className="flex items-center gap-1 text-xs text-accent">
-                <Crown className="w-3 h-3" />
-                <span>Premium</span>
-              </div>
-            )}
+            <h1 className="text-xl font-bold">DropSniper</h1>
+            <p className="text-xs text-textMuted">Never miss a drop</p>
           </div>
         </div>
       </div>
 
-      <nav className="flex-1 p-4 space-y-1">
-        {navItems.map(item => {
-          const Icon = item.icon
-          const isActive = currentView === item.id
-          return (
-            <button
-              key={item.id}
-              onClick={() => onViewChange(item.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                isActive 
-                  ? 'bg-primary text-bg' 
-                  : 'text-textMuted hover:bg-surfaceHover hover:text-text'
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              <span className="font-medium">{item.label}</span>
-            </button>
-          )
-        })}
+      <nav className="flex-1 p-4">
+        <ul className="space-y-2">
+          {navItems.map(item => {
+            const Icon = item.icon
+            const isActive = activeTab === item.id
+            return (
+              <li key={item.id}>
+                <button
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                    isActive 
+                      ? 'bg-primary text-bg font-semibold shadow-glow' 
+                      : 'text-textMuted hover:bg-surfaceHover hover:text-text'
+                  }`}
+                >
+                  <Icon className="w-5 h-5" />
+                  <span>{item.label}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
       </nav>
 
       <div className="p-4 border-t border-border">
-        <div className="text-caption">
-          <p>Reputation Score</p>
-          <div className="flex items-center gap-2 mt-2">
-            <div className="flex-1 h-2 bg-border rounded-full overflow-hidden">
-              <div className="h-full bg-primary" style={{ width: '78%' }} />
-            </div>
-            <span className="text-text font-semibold">780</span>
-          </div>
+        <div className="bg-surfaceHover rounded-lg p-4">
+          <p className="text-sm text-textMuted mb-2">Connected Wallet</p>
+          <p className="text-xs font-mono text-text">0x742d...3a9f</p>
         </div>
       </div>
     </aside>
