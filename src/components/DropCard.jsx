@@ -1,10 +1,51 @@
-import { motion } from 'framer-motion'
-import { Clock, Star, ExternalLink, AlertTriangle, CheckCircle, Share2 } from 'lucide-react'
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Clock, Star, ExternalLink, AlertTriangle, CheckCircle, Share2, Copy, Check } from 'lucide-react'
 import ReputationBadge from './ReputationBadge'
 
 export default function DropCard({ drop, onClaim, onWatchlist, isWatched }) {
+  const [showShareMenu, setShowShareMenu] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [claiming, setClaiming] = useState(false)
+  
   const isLive = drop.status === 'live'
   const timeRemaining = Math.floor((new Date(drop.endTime) - new Date()) / 1000 / 60)
+
+  const handleShare = async () => {
+    const shareText = `Just found ${drop.allocationAmount} drop on ${drop.platform} 🎯 Reputation: ${drop.reputationScore}/100 | Claim on DropSniper!`
+    
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${drop.platform} Drop`,
+          text: shareText
+        })
+      } catch (err) {
+        console.log('Share canceled')
+      }
+    } else {
+      // Fallback to copy to clipboard
+      navigator.clipboard.writeText(shareText)
+      setCopied(true)
+      setTimeout(() => {
+        setCopied(false)
+        setShowShareMenu(false)
+      }, 2000)
+    }
+  }
+
+  const handleClaim = async () => {
+    setClaiming(true)
+    // Simulate transaction delay
+    setTimeout(() => {
+      onClaim(drop)
+      setClaiming(false)
+    }, 1500)
+  }
+
+  const handleViewContract = () => {
+    window.open(`https://basescan.org/address/${drop.contractAddress}`, '_blank')
+  }
 
   return (
     <motion.div
@@ -79,23 +120,69 @@ export default function DropCard({ drop, onClaim, onWatchlist, isWatched }) {
 
       <div className="flex gap-2">
         <button
-          onClick={() => onClaim(drop)}
-          disabled={!isLive}
-          className={`flex-1 py-3 rounded-lg font-semibold transition-all ${
+          onClick={handleClaim}
+          disabled={!isLive || claiming}
+          className={`flex-1 py-3 rounded-lg font-semibold transition-all relative overflow-hidden ${
             isLive
               ? 'bg-primary text-bg hover:bg-primaryHover shadow-glow'
               : 'bg-surfaceHover text-textMuted cursor-not-allowed'
           }`}
         >
-          {isLive ? '⚡ Claim Now' : 'Ended'}
+          {claiming ? (
+            <span className="flex items-center justify-center gap-2">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                className="w-4 h-4 border-2 border-bg border-t-transparent rounded-full"
+              />
+              Processing...
+            </span>
+          ) : isLive ? '⚡ Claim Now' : 'Ended'}
         </button>
 
-        <button className="px-4 py-3 bg-surfaceHover rounded-lg hover:bg-surface transition-all">
-          <Share2 className="w-5 h-5 text-textMuted" />
-        </button>
+        <div className="relative">
+          <button 
+            onClick={() => setShowShareMenu(!showShareMenu)}
+            className="px-4 py-3 bg-surfaceHover rounded-lg hover:bg-surface transition-all"
+          >
+            <Share2 className="w-5 h-5 text-textMuted hover:text-accent" />
+          </button>
+          
+          <AnimatePresence>
+            {showShareMenu && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                className="absolute bottom-full right-0 mb-2 bg-surface border border-border rounded-lg shadow-elevated p-2 w-48 z-10"
+              >
+                <button
+                  onClick={handleShare}
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-surfaceHover transition-all text-left"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-4 h-4 text-success" />
+                      <span className="text-sm text-success">Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4 text-textMuted" />
+                      <span className="text-sm">Share Drop</span>
+                    </>
+                  )}
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
-        <button className="px-4 py-3 bg-surfaceHover rounded-lg hover:bg-surface transition-all">
-          <ExternalLink className="w-5 h-5 text-textMuted" />
+        <button 
+          onClick={handleViewContract}
+          className="px-4 py-3 bg-surfaceHover rounded-lg hover:bg-surface transition-all"
+          title="View on BaseScan"
+        >
+          <ExternalLink className="w-5 h-5 text-textMuted hover:text-primary" />
         </button>
       </div>
 

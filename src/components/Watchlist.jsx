@@ -4,10 +4,10 @@ export default function Watchlist({ watchlist, platforms, onRemove }) {
   const watchedPlatforms = platforms.filter(p => watchlist.includes(p.id))
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <div className="mb-8">
-        <h2 className="text-3xl font-bold mb-2">Watchlist</h2>
-        <p className="text-textMuted">Get priority alerts for these platforms</p>
+    <div className="p-4 md:p-6 max-w-7xl mx-auto pb-20 md:pb-6">
+      <div className="mb-6 md:mb-8">
+        <h2 className="text-2xl md:text-3xl font-bold mb-2">Watchlist</h2>
+        <p className="text-textMuted text-sm md:text-base">Get priority alerts for these platforms</p>
       </div>
 
       {watchedPlatforms.length === 0 ? (
