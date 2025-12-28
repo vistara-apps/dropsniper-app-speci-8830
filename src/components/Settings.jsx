@@ -2,10 +2,10 @@ import { Crown, Bell, Wallet, Shield } from 'lucide-react'
 
 export default function Settings({ userTier, onUpgrade }) {
   return (
-    <div className="p-6 max-w-4xl mx-auto">
-      <div className="mb-8">
-        <h2 className="text-3xl font-bold mb-2">Settings</h2>
-        <p className="text-textMuted">Manage your account and preferences</p>
+    <div className="p-4 md:p-6 max-w-4xl mx-auto pb-20 md:pb-6">
+      <div className="mb-6 md:mb-8">
+        <h2 className="text-2xl md:text-3xl font-bold mb-2">Settings</h2>
+        <p className="text-textMuted text-sm md:text-base">Manage your account and preferences</p>
       </div>
 
       <div className="space-y-6">

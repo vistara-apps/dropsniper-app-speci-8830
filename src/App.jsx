@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Sidebar from './components/Sidebar'
 import LiveDrops from './components/LiveDrops'
 import Analytics from './components/Analytics'
 import Watchlist from './components/Watchlist'
 import Settings from './components/Settings'
 import NotificationToast from './components/NotificationToast'
+import Onboarding from './components/Onboarding'
+import SocialFeed from './components/SocialFeed'
 import { mockDrops, mockPlatforms } from './data/mockData'
 
 function App() {
@@ -13,6 +15,22 @@ function App() {
   const [watchlist, setWatchlist] = useState([])
   const [claimHistory, setClaimHistory] = useState([])
   const [notifications, setNotifications] = useState([])
+  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false)
+  const [userReputation, setUserReputation] = useState(0)
+
+  useEffect(() => {
+    // Check if user has completed onboarding
+    const onboardingStatus = localStorage.getItem('dropsniper_onboarding_complete')
+    if (onboardingStatus === 'true') {
+      setHasCompletedOnboarding(true)
+    }
+
+    // Load user reputation
+    const savedReputation = localStorage.getItem('dropsniper_reputation')
+    if (savedReputation) {
+      setUserReputation(parseInt(savedReputation))
+    }
+  }, [])
 
   const handleClaim = (drop) => {
     const claim = {
@@ -60,9 +78,24 @@ function App() {
     }, 5000)
   }
 
+  const handleOnboardingComplete = () => {
+    setHasCompletedOnboarding(true)
+    localStorage.setItem('dropsniper_onboarding_complete', 'true')
+    setUserReputation(100) // Starting reputation
+    localStorage.setItem('dropsniper_reputation', '100')
+  }
+
+  if (!hasCompletedOnboarding) {
+    return <Onboarding onComplete={handleOnboardingComplete} />
+  }
+
   return (
-    <div className="flex h-screen bg-bg overflow-hidden">
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+    <div className="flex flex-col md:flex-row h-screen bg-bg overflow-hidden">
+      <Sidebar 
+        activeTab={activeTab} 
+        setActiveTab={setActiveTab}
+        userReputation={userReputation}
+      />
       
       <main className="flex-1 overflow-y-auto">
         {activeTab === 'live' && (
@@ -85,6 +118,11 @@ function App() {
             watchlist={watchlist}
             platforms={mockPlatforms}
             onRemove={handleWatchlist}
+          />
+        )}
+        {activeTab === 'social' && (
+          <SocialFeed 
+            userReputation={userReputation}
           />
         )}
         {activeTab === 'settings' && (
