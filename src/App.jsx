@@ -13,6 +13,8 @@ function App() {
   const [watchlist, setWatchlist] = useState([])
   const [claimHistory, setClaimHistory] = useState([])
   const [notifications, setNotifications] = useState([])
+  const [autoClaimEnabled, setAutoClaimEnabled] = useState(false)
+  const [autoClaimThreshold, setAutoClaimThreshold] = useState(70) // Min reputation score for auto-claim
 
   const handleClaim = (drop) => {
     const claim = {
@@ -22,7 +24,10 @@ function App() {
       amount: drop.allocationAmount,
       timestamp: new Date().toISOString(),
       success: true,
-      txHash: '0x' + Math.random().toString(16).substr(2, 64)
+      txHash: '0x' + Math.random().toString(16).substr(2, 64),
+      // FCFS-specific claim data
+      claimSpeed: (Math.random() * 5 + 1).toFixed(1), // 1-6 seconds
+      competition: drop.competitionLevel
     }
     setClaimHistory([claim, ...claimHistory])
     
@@ -91,6 +96,10 @@ function App() {
           <Settings 
             userTier={userTier}
             onUpgrade={handleUpgrade}
+            autoClaimEnabled={autoClaimEnabled}
+            setAutoClaimEnabled={setAutoClaimEnabled}
+            autoClaimThreshold={autoClaimThreshold}
+            setAutoClaimThreshold={setAutoClaimThreshold}
           />
         )}
       </main>

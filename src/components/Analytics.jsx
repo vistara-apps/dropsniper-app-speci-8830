@@ -1,4 +1,4 @@
-import { TrendingUp, DollarSign, Target, Award } from 'lucide-react'
+import { TrendingUp, DollarSign, Target, Award, Zap, Clock } from 'lucide-react'
 
 export default function Analytics({ claimHistory, platforms }) {
   const totalClaims = claimHistory.length
@@ -8,6 +8,15 @@ export default function Analytics({ claimHistory, platforms }) {
     const amount = parseFloat(claim.amount.replace(' USDT', ''))
     return sum + amount
   }, 0)
+
+  // FCFS-specific analytics
+  const avgClaimSpeed = claimHistory.length > 0 
+    ? (claimHistory.reduce((sum, claim) => sum + (claim.claimSpeed || 3.5), 0) / claimHistory.length).toFixed(1)
+    : 0
+  const fastestClaim = claimHistory.length > 0
+    ? Math.min(...claimHistory.map(c => c.claimSpeed || 5)).toFixed(1)
+    : 0
+  const highCompetitionWins = claimHistory.filter(c => c.competition === 'high').length
 
   const platformStats = platforms.map(platform => ({
     ...platform,
@@ -60,6 +69,42 @@ export default function Analytics({ claimHistory, platforms }) {
             <span className="text-textMuted text-sm">Avg ROI</span>
           </div>
           <p className="text-3xl font-bold">+{totalClaims > 0 ? Math.round(totalValue / totalClaims * 10) : 0}%</p>
+        </div>
+      </div>
+
+      {/* FCFS Performance Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+        <div className="bg-gradient-to-br from-primary/10 to-success/10 rounded-lg p-6 shadow-card border border-primary/20">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+              <Zap className="w-5 h-5 text-primary" />
+            </div>
+            <span className="text-textMuted text-sm">Fastest Claim</span>
+          </div>
+          <p className="text-3xl font-bold text-primary">{fastestClaim}s</p>
+          <p className="text-xs text-textMuted mt-1">Personal record</p>
+        </div>
+
+        <div className="bg-gradient-to-br from-accent/10 to-warning/10 rounded-lg p-6 shadow-card border border-accent/20">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-lg bg-accent/20 flex items-center justify-center">
+              <Clock className="w-5 h-5 text-accent" />
+            </div>
+            <span className="text-textMuted text-sm">Avg Claim Speed</span>
+          </div>
+          <p className="text-3xl font-bold text-accent">{avgClaimSpeed}s</p>
+          <p className="text-xs text-textMuted mt-1">Average time to claim</p>
+        </div>
+
+        <div className="bg-gradient-to-br from-danger/10 to-warning/10 rounded-lg p-6 shadow-card border border-danger/20">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-lg bg-danger/20 flex items-center justify-center">
+              <Award className="w-5 h-5 text-danger" />
+            </div>
+            <span className="text-textMuted text-sm">High Competition Wins</span>
+          </div>
+          <p className="text-3xl font-bold text-danger">{highCompetitionWins}</p>
+          <p className="text-xs text-textMuted mt-1">Competitive drops claimed</p>
         </div>
       </div>
 

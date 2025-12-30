@@ -1,6 +1,6 @@
-import { Crown, Bell, Wallet, Shield } from 'lucide-react'
+import { Crown, Bell, Wallet, Shield, Zap } from 'lucide-react'
 
-export default function Settings({ userTier, onUpgrade }) {
+export default function Settings({ userTier, onUpgrade, autoClaimEnabled, setAutoClaimEnabled, autoClaimThreshold, setAutoClaimThreshold }) {
   return (
     <div className="p-6 max-w-4xl mx-auto">
       <div className="mb-8">
@@ -63,6 +63,64 @@ export default function Settings({ userTier, onUpgrade }) {
             </div>
           )}
         </div>
+
+        {/* Auto-Claim Settings (Premium Only) */}
+        {userTier === 'premium' && (
+          <div className="bg-surface rounded-lg p-6 shadow-card border border-border">
+            <div className="flex items-center gap-3 mb-4">
+              <Zap className="w-6 h-6 text-accent" />
+              <h3 className="text-xl font-semibold">Auto-Claim (Premium)</h3>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-semibold">Enable Auto-Claim</p>
+                  <p className="text-sm text-textMuted">Automatically claim high-quality FCFS drops</p>
+                </div>
+                <button 
+                  onClick={() => setAutoClaimEnabled(!autoClaimEnabled)}
+                  className={`w-12 h-6 rounded-full relative transition-all ${
+                    autoClaimEnabled ? 'bg-primary' : 'bg-surfaceHover'
+                  }`}
+                >
+                  <div className={`absolute top-1 w-4 h-4 bg-bg rounded-full transition-all ${
+                    autoClaimEnabled ? 'right-1' : 'left-1'
+                  }`} />
+                </button>
+              </div>
+
+              {autoClaimEnabled && (
+                <div className="bg-surfaceHover rounded-lg p-4 space-y-3">
+                  <div>
+                    <label className="text-sm font-semibold mb-2 block">
+                      Minimum Reputation Score: {autoClaimThreshold}
+                    </label>
+                    <input
+                      type="range"
+                      min="40"
+                      max="100"
+                      value={autoClaimThreshold}
+                      onChange={(e) => setAutoClaimThreshold(Number(e.target.value))}
+                      className="w-full"
+                    />
+                    <div className="flex justify-between text-xs text-textMuted mt-1">
+                      <span>40 (Risky)</span>
+                      <span>70 (Balanced)</span>
+                      <span>100 (Safe)</span>
+                    </div>
+                  </div>
+
+                  <div className="bg-primary/10 border border-primary/20 rounded-lg p-3">
+                    <p className="text-xs text-textMuted">
+                      ⚡ Auto-claim will trigger for drops with reputation ≥ {autoClaimThreshold} and competition level ≤ medium
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="bg-surface rounded-lg p-6 shadow-card border border-border">
           <div className="flex items-center gap-3 mb-4">

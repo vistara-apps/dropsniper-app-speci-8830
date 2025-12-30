@@ -15,7 +15,14 @@ export const mockDrops = [
     status: 'live',
     totalClaims: 234,
     avgClaimTime: 2.3,
-    rugPullRisk: false
+    rugPullRisk: false,
+    // FCFS specific fields
+    totalSlots: 500,
+    remainingSlots: 266,
+    claimRate: 8.5, // claims per minute
+    competitionLevel: 'medium', // low, medium, high
+    fcfsType: 'standard', // standard, speed, gas-war
+    estimatedGas: 0.15 // USDT
   },
   {
     id: 2,
@@ -33,7 +40,14 @@ export const mockDrops = [
     status: 'live',
     totalClaims: 567,
     avgClaimTime: 1.8,
-    rugPullRisk: false
+    rugPullRisk: false,
+    // FCFS specific fields
+    totalSlots: 1000,
+    remainingSlots: 433,
+    claimRate: 12.6, // claims per minute
+    competitionLevel: 'high', // low, medium, high
+    fcfsType: 'speed', // standard, speed, gas-war
+    estimatedGas: 0.22 // USDT
   },
   {
     id: 3,
@@ -51,7 +65,14 @@ export const mockDrops = [
     status: 'live',
     totalClaims: 89,
     avgClaimTime: 4.2,
-    rugPullRisk: true
+    rugPullRisk: true,
+    // FCFS specific fields
+    totalSlots: 150,
+    remainingSlots: 61,
+    claimRate: 5.9, // claims per minute
+    competitionLevel: 'low', // low, medium, high
+    fcfsType: 'standard', // standard, speed, gas-war
+    estimatedGas: 0.12 // USDT
   },
   {
     id: 4,
@@ -69,7 +90,39 @@ export const mockDrops = [
     status: 'ended',
     totalClaims: 1234,
     avgClaimTime: 2.1,
-    rugPullRisk: false
+    rugPullRisk: false,
+    // FCFS specific fields
+    totalSlots: 1234,
+    remainingSlots: 0,
+    claimRate: 20.5, // claims per minute
+    competitionLevel: 'high', // low, medium, high
+    fcfsType: 'gas-war', // standard, speed, gas-war
+    estimatedGas: 0.35 // USDT
+  },
+  {
+    id: 5,
+    platform: 'Mega Yield',
+    platformId: 5,
+    tokenSymbol: 'USDT',
+    allocationAmount: '200 USDT',
+    startTime: new Date().toISOString(),
+    endTime: new Date(Date.now() + 8 * 60000).toISOString(),
+    claimUrl: 'https://example.com/claim',
+    contractAddress: '0x9f8c163cBA728e99993ABe7495F06c0A3c8Ac8b9',
+    chainId: 8453,
+    reputationScore: 88,
+    riskLevel: 'low',
+    status: 'live',
+    totalClaims: 742,
+    avgClaimTime: 1.2,
+    rugPullRisk: false,
+    // FCFS specific fields
+    totalSlots: 800,
+    remainingSlots: 58,
+    claimRate: 92.8, // claims per minute - VERY HOT
+    competitionLevel: 'high', // low, medium, high
+    fcfsType: 'gas-war', // standard, speed, gas-war
+    estimatedGas: 0.45 // USDT
   }
 ]
 
@@ -108,6 +161,15 @@ export const mockPlatforms = [
     avgReputationScore: 78,
     totalDrops: 89,
     successRate: 76,
+    isVerified: true
+  },
+  {
+    id: 5,
+    name: 'Mega Yield',
+    url: 'https://example.com',
+    avgReputationScore: 88,
+    totalDrops: 156,
+    successRate: 91,
     isVerified: true
   }
 ]
